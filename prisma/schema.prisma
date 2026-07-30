@@ -1,0 +1,472 @@
+// =============================================================================
+// Backend Platform — Prisma Schema
+// PostgreSQL + Clean Architecture data model
+// Designed for multi-app reuse (RN, Unity, Web, Admin, AI)
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+  APPLE
+  OTP
+}
+
+enum TokenType {
+  REFRESH
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  OTP
+}
+
+enum NotificationChannel {
+  PUSH_FCM
+  PUSH_APNS
+  EMAIL
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum NotificationScheduleType {
+  IMMEDIATE
+  DELAYED
+  RECURRING
+}
+
+enum UploadType {
+  IMAGE
+  VIDEO
+  AUDIO
+  PDF
+  DOCUMENT
+  OTHER
+}
+
+enum UploadStatus {
+  PENDING
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  BAN
+  SUSPEND
+  RESTORE
+  ROLE_CHANGE
+  PERMISSION_CHANGE
+  SETTINGS_UPDATE
+  OTHER
+}
+
+// -----------------------------------------------------------------------------
+// RBAC
+// -----------------------------------------------------------------------------
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique // SUPER_ADMIN | ADMIN | MODERATOR | USER
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  resource    String // e.g. users, uploads, notifications
+  action      String // e.g. create, read, update, delete, manage
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId    String
+  roleId    String
+  assignedAt DateTime @default(now())
+  assignedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+// -----------------------------------------------------------------------------
+// Users & Profiles
+// -----------------------------------------------------------------------------
+
+model User {
+  id                String       @id @default(cuid())
+  email             String?      @unique
+  phone             String?      @unique
+  passwordHash      String?
+  emailVerifiedAt   DateTime?
+  phoneVerifiedAt   DateTime?
+  status            UserStatus   @default(ACTIVE)
+  authProvider      AuthProvider @default(LOCAL)
+  googleId          String?      @unique
+  appleId           String?      @unique
+  lastLoginAt       DateTime?
+  bannedAt          DateTime?
+  bannedReason      String?
+  suspendedAt       DateTime?
+  suspendedUntil    DateTime?
+  suspendedReason   String?
+  deletedAt         DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  profile         Profile?
+  preferences     UserPreference?
+  privacySettings PrivacySetting?
+  roles           UserRole[]
+  sessions        Session[]
+  devices         Device[]
+  refreshTokens   RefreshToken[]
+  tokens          Token[]
+  uploads         Upload[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]     @relation("AuditSubject")
+  actorLogs       AuditLog[]     @relation("AuditActor")
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  displayName String?
+  firstName   String?
+  lastName    String?
+  avatarUrl   String?
+  bio         String?
+  dateOfBirth DateTime?
+  gender      String?
+  locale      String?  @default("en")
+  timezone    String?  @default("UTC")
+  country     String?
+  city        String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model UserPreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  theme             String   @default("system")
+  language          String   @default("en")
+  currency          String   @default("USD")
+  pushEnabled       Boolean  @default(true)
+  emailEnabled      Boolean  @default(true)
+  smsEnabled        Boolean  @default(false)
+  marketingEnabled  Boolean  @default(false)
+  metadata          Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model PrivacySetting {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  profileVisibility  String   @default("private") // public | private | friends
+  showEmail          Boolean  @default(false)
+  showPhone          Boolean  @default(false)
+  allowSearch        Boolean  @default(true)
+  dataSharingConsent Boolean  @default(false)
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("privacy_settings")
+}
+
+// -----------------------------------------------------------------------------
+// Sessions, Devices, Tokens
+// -----------------------------------------------------------------------------
+
+model Session {
+  id           String    @id @default(cuid())
+  userId       String
+  deviceId     String?
+  ipAddress    String?
+  userAgent    String?
+  isActive     Boolean   @default(true)
+  lastActiveAt DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isActive])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Device {
+  id           String   @id @default(cuid())
+  userId       String
+  deviceId     String // client-generated stable id
+  platform     String // ios | android | web | unity | other
+  model        String?
+  osVersion    String?
+  appVersion   String?
+  pushToken    String?
+  pushProvider  String? // fcm | apns
+  isTrusted    Boolean  @default(false)
+  lastSeenAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@unique([userId, deviceId])
+  @@index([pushToken])
+  @@map("devices")
+}
+
+model RefreshToken {
+  id              String    @id @default(cuid())
+  userId          String
+  tokenHash       String    @unique
+  familyId        String // rotation family for reuse detection
+  deviceId        String?
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedByToken String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Token {
+  id        String    @id @default(cuid())
+  userId    String?
+  type      TokenType
+  tokenHash String    @unique
+  payload   Json?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([type, expiresAt])
+  @@index([userId])
+  @@map("tokens")
+}
+
+// -----------------------------------------------------------------------------
+// Uploads
+// -----------------------------------------------------------------------------
+
+model Upload {
+  id           String       @id @default(cuid())
+  userId       String?
+  key          String       @unique
+  bucket       String
+  url          String?
+  filename     String
+  originalName String
+  mimeType     String
+  type         UploadType
+  size         BigInt
+  status       UploadStatus @default(PENDING)
+  checksum     String?
+  width        Int?
+  height       Int?
+  duration     Float?
+  metadata     Json?
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  uploadChunks  UploadChunk[]
+
+  @@index([userId])
+  @@index([type, status])
+  @@index([createdAt])
+  @@map("uploads")
+}
+
+model UploadChunk {
+  id         String   @id @default(cuid())
+  uploadId   String
+  chunkIndex Int
+  etag       String?
+  size       BigInt
+  uploadedAt DateTime @default(now())
+
+  upload Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  @@unique([uploadId, chunkIndex])
+  @@map("upload_chunks")
+}
+
+// -----------------------------------------------------------------------------
+// Notifications
+// -----------------------------------------------------------------------------
+
+model Notification {
+  id           String                   @id @default(cuid())
+  userId       String?
+  title        String
+  body         String
+  channel      NotificationChannel
+  status       NotificationStatus       @default(PENDING)
+  scheduleType NotificationScheduleType @default(IMMEDIATE)
+  scheduledAt  DateTime?
+  cronExpr     String?
+  data         Json?
+  error        String?
+  sentAt       DateTime?
+  readAt       DateTime?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([scheduledAt])
+  @@index([channel, status])
+  @@map("notifications")
+}
+
+// -----------------------------------------------------------------------------
+// Settings, Logs, Analytics
+// -----------------------------------------------------------------------------
+
+model Setting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?
+  subjectId  String?
+  action     AuditAction
+  resource   String
+  resourceId String?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime    @default(now())
+
+  actor   User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  subject User? @relation("AuditSubject", fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([subjectId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model AppLog {
+  id        String   @id @default(cuid())
+  level     String
+  message   String
+  context   String?
+  metadata  Json?
+  traceId   String?
+  createdAt DateTime @default(now())
+
+  @@index([level, createdAt])
+  @@index([traceId])
+  @@map("app_logs")
+}
