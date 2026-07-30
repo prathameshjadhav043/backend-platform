@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserStatus } from '@prisma/client';
 import { RedisService } from '../../redis/redis.service';
 import type { UpdatePreferencesDto } from './dto/update-preferences.dto';
@@ -71,7 +68,8 @@ export class UsersService {
   private toPublicUser(
     user: NonNullable<Awaited<ReturnType<UsersRepository['findById']>>>,
   ) {
-    const { passwordHash: _passwordHash, roles, ...rest } = user;
+    const { passwordHash: _, roles, ...rest } = user;
+    void _;
 
     return {
       ...rest,

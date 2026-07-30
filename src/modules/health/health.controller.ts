@@ -47,7 +47,12 @@ export class HealthController {
     try {
       const pong = await this.redis.getClient().ping();
       if (pong !== 'PONG') {
-        return { [key]: { status: 'down', message: `Unexpected ping: ${pong}` } };
+        return {
+          [key]: {
+            status: 'down',
+            message: `Unexpected ping: ${String(pong)}`,
+          },
+        };
       }
       return { [key]: { status: 'up' } };
     } catch (error) {

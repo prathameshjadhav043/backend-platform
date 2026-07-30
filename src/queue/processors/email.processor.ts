@@ -21,7 +21,10 @@ export class EmailProcessor extends WorkerHost {
   }
 
   async process(job: Job<EmailJobData>): Promise<void> {
-    this.logger.debug(`Processing email job ${job.id} → ${job.data.to}`);
+    const to = Array.isArray(job.data.to)
+      ? job.data.to.join(', ')
+      : job.data.to;
+    this.logger.debug(`Processing email job ${String(job.id)} → ${to}`);
     await this.mailService.sendMail({
       to: job.data.to,
       subject: job.data.subject,

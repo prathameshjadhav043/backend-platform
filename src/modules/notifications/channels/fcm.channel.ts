@@ -30,11 +30,7 @@ export class FcmChannel {
     this.initAttempted = true;
 
     const firebase = this.configService.get<AppConfig['firebase']>('firebase');
-    if (
-      !firebase?.projectId ||
-      !firebase.clientEmail ||
-      !firebase.privateKey
-    ) {
+    if (!firebase?.projectId || !firebase.clientEmail || !firebase.privateKey) {
       this.logger.warn(
         'Firebase not configured — FCM push notifications will be no-ops',
       );
@@ -45,9 +41,7 @@ export class FcmChannel {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const admin = require('firebase-admin') as {
         apps: unknown[];
-        initializeApp: (options: {
-          credential: unknown;
-        }) => unknown;
+        initializeApp: (options: { credential: unknown }) => unknown;
         credential: {
           cert: (serviceAccount: {
             projectId: string;
@@ -68,7 +62,8 @@ export class FcmChannel {
         });
       }
 
-      this.messaging = admin.messaging();
+      // firebase-admin messaging() is loosely typed across versions
+      this.messaging = admin.messaging() as typeof this.messaging;
       this.logger.log('Firebase Admin messaging initialized');
       return true;
     } catch (error) {

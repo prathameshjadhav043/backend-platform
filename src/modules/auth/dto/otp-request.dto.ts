@@ -1,7 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEmail,
-  IsOptional,
   IsString,
   Matches,
   MaxLength,

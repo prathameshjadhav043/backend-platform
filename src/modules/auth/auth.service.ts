@@ -140,10 +140,7 @@ export class AuthService {
 
     const existing = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { email },
-          ...(dto.phone ? [{ phone: dto.phone }] : []),
-        ],
+        OR: [{ email }, ...(dto.phone ? [{ phone: dto.phone }] : [])],
       },
       select: { id: true, email: true, phone: true },
     });
@@ -216,7 +213,11 @@ export class AuthService {
         action: AuditAction.LOGIN,
         resource: 'auth',
         meta,
-        metadata: { event: 'login_failed', email, reason: 'invalid_credentials' },
+        metadata: {
+          event: 'login_failed',
+          email,
+          reason: 'invalid_credentials',
+        },
       });
       throw new UnauthorizedException('Invalid email or password');
     };
@@ -273,7 +274,8 @@ export class AuthService {
       metadata: { event: 'login_success' },
     });
 
-    const { passwordHash: _passwordHash, ...safe } = authenticated;
+    const { passwordHash: _, ...safe } = authenticated;
+    void _;
     return { user: this.toSafeUser(safe), tokens };
   }
 
@@ -318,7 +320,9 @@ export class AuthService {
     const refreshExpiresIn = this.configService.getOrThrow<string>(
       'jwt.refreshExpiresIn',
     );
-    const expiresAt = new Date(Date.now() + this.parseDurationMs(refreshExpiresIn));
+    const expiresAt = new Date(
+      Date.now() + this.parseDurationMs(refreshExpiresIn),
+    );
 
     await this.prisma.$transaction([
       this.prisma.refreshToken.update({
@@ -434,7 +438,8 @@ export class AuthService {
 
     // Always return success to avoid email enumeration
     const generic = {
-      message: 'If an account exists for that email, a reset link has been sent',
+      message:
+        'If an account exists for that email, a reset link has been sent',
     };
 
     if (!user || user.status === UserStatus.DELETED || !user.email) {
@@ -525,16 +530,23 @@ export class AuthService {
     });
 
     if (!user?.passwordHash) {
-      throw new BadRequestException('Password change is not available for this account');
+      throw new BadRequestException(
+        'Password change is not available for this account',
+      );
     }
 
-    const valid = await this.verifyPassword(user.passwordHash, dto.currentPassword);
+    const valid = await this.verifyPassword(
+      user.passwordHash,
+      dto.currentPassword,
+    );
     if (!valid) {
       throw new UnauthorizedException('Current password is incorrect');
     }
 
     if (dto.currentPassword === dto.newPassword) {
-      throw new BadRequestException('New password must be different from current password');
+      throw new BadRequestException(
+        'New password must be different from current password',
+      );
     }
 
     const passwordHash = await this.hashPassword(dto.newPassword);
@@ -604,7 +616,9 @@ export class AuthService {
         audience: clientId,
       });
     } catch (error) {
-      this.logger.warn(`Google token verification failed: ${(error as Error).message}`);
+      this.logger.warn(
+        `Google token verification failed: ${(error as Error).message}`,
+      );
       throw new UnauthorizedException('Invalid Google ID token');
     }
 
@@ -643,7 +657,9 @@ export class AuthService {
         ignoreExpiration: false,
       });
     } catch (error) {
-      this.logger.warn(`Apple token verification failed: ${(error as Error).message}`);
+      this.logger.warn(
+        `Apple token verification failed: ${(error as Error).message}`,
+      );
       throw new UnauthorizedException('Invalid Apple ID token');
     }
 
@@ -665,7 +681,9 @@ export class AuthService {
     });
   }
 
-  async requestOtp(dto: OtpRequestDto): Promise<{ message: string; expiresIn: number }> {
+  async requestOtp(
+    dto: OtpRequestDto,
+  ): Promise<{ message: string; expiresIn: number }> {
     if (!dto.email && !dto.phone) {
       throw new BadRequestException('Either email or phone is required');
     }
@@ -798,8 +816,7 @@ export class AuthService {
     platform?: string;
     meta?: RequestMeta;
   }): Promise<AuthResult> {
-    const providerField =
-      params.provider === 'GOOGLE' ? 'googleId' : 'appleId';
+    const providerField = params.provider === 'GOOGLE' ? 'googleId' : 'appleId';
 
     let user = await this.prisma.user.findFirst({
       where: {
@@ -825,8 +842,7 @@ export class AuthService {
             params.email && params.emailVerified ? new Date() : undefined,
           googleId:
             params.provider === 'GOOGLE' ? params.providerId : undefined,
-          appleId:
-            params.provider === 'APPLE' ? params.providerId : undefined,
+          appleId: params.provider === 'APPLE' ? params.providerId : undefined,
           profile: {
             create: { displayName: params.displayName },
           },
@@ -1123,7 +1139,9 @@ export class AuthService {
         },
       });
     } catch (error) {
-      this.logger.warn(`Failed to write audit log: ${(error as Error).message}`);
+      this.logger.warn(
+        `Failed to write audit log: ${(error as Error).message}`,
+      );
     }
   }
 }

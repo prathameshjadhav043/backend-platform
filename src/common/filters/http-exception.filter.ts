@@ -25,7 +25,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     const { status, message, errors } = this.normalizeException(exception);
 
-    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+    if (Number(status) >= 500) {
       this.logger.error(
         `${request.method} ${request.url} → ${status}`,
         exception instanceof Error ? exception.stack : String(exception),
@@ -116,9 +116,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return {
           status,
           message:
-            typeof messageValue === 'string'
-              ? messageValue
-              : exception.message,
+            typeof messageValue === 'string' ? messageValue : exception.message,
           errors: payload.errors,
         };
       }
@@ -143,9 +141,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   } {
     switch (exception.code) {
       case 'P2002': {
-        const target = Array.isArray(exception.meta?.target)
-          ? (exception.meta.target as string[]).join(', ')
-          : String(exception.meta?.target ?? 'field');
+        const rawTarget = exception.meta?.target;
+        const target = Array.isArray(rawTarget)
+          ? rawTarget.map(String).join(', ')
+          : typeof rawTarget === 'string'
+            ? rawTarget
+            : 'field';
         return {
           status: HttpStatus.CONFLICT,
           message: `Unique constraint failed on: ${target}`,

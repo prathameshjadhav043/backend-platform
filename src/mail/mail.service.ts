@@ -41,18 +41,18 @@ export class MailService {
   }
 
   async sendMail(options: SendMailOptions): Promise<{ messageId?: string }> {
-    const result = await this.transporter.sendMail({
+    const info = (await this.transporter.sendMail({
       from: options.from ?? this.defaultFrom,
       to: options.to,
       subject: options.subject,
       html: options.html,
       text: options.text,
-    });
+    })) as { messageId?: string };
 
     this.logger.log(
-      `Email sent to ${Array.isArray(options.to) ? options.to.join(', ') : options.to} (${result.messageId ?? 'no-id'})`,
+      `Email sent to ${Array.isArray(options.to) ? options.to.join(', ') : options.to} (${info.messageId ?? 'no-id'})`,
     );
 
-    return result;
+    return { messageId: info.messageId };
   }
 }
