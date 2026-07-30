@@ -9,6 +9,8 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
+ENV HUSKY=0
+
 RUN apk add --no-cache libc6-compat openssl
 
 COPY package*.json ./
@@ -29,7 +31,8 @@ FROM node:22-alpine AS prod
 
 WORKDIR /app
 
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    HUSKY=0
 
 RUN apk add --no-cache libc6-compat openssl dumb-init \
   && addgroup -S appgroup \
