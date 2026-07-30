@@ -39,18 +39,16 @@ const ROLE_PERMISSION_MAP: Record<string, string[]> = {
 };
 
 async function seedPermissions() {
-  for (const key of ALL_PERMISSIONS) {
+  const data = ALL_PERMISSIONS.map((key) => {
     const [resource, action] = key.split(':');
-    await prisma.permission.upsert({
-      where: { resource_action: { resource, action } },
-      create: {
-        resource,
-        action,
-        description: `${action} on ${resource}`,
-      },
-      update: {},
-    });
-  }
+    return {
+      resource,
+      action,
+      description: `${action} on ${resource}`,
+    };
+  });
+
+  await prisma.permission.createMany({ data, skipDuplicates: true });
 }
 
 async function seedRoles() {
@@ -60,6 +58,11 @@ async function seedRoles() {
     [ROLES.MODERATOR]: 'Moderation access',
     [ROLES.USER]: 'Standard user access',
   };
+
+  const allPerms = await prisma.permission.findMany();
+  const permByKey = new Map(
+    allPerms.map((p) => [`${p.resource}:${p.action}`, p.id]),
+  );
 
   for (const name of Object.values(ROLES)) {
     const role = await prisma.role.upsert({
@@ -73,22 +76,15 @@ async function seedRoles() {
     });
 
     const permissionKeys = ROLE_PERMISSION_MAP[name] ?? [];
-    for (const key of permissionKeys) {
-      const [resource, action] = key.split(':');
-      const permission = await prisma.permission.findUnique({
-        where: { resource_action: { resource, action } },
-      });
-      if (!permission) continue;
+    const links = permissionKeys
+      .map((key) => permByKey.get(key))
+      .filter((id): id is string => Boolean(id))
+      .map((permissionId) => ({ roleId: role.id, permissionId }));
 
-      await prisma.rolePermission.upsert({
-        where: {
-          roleId_permissionId: {
-            roleId: role.id,
-            permissionId: permission.id,
-          },
-        },
-        create: { roleId: role.id, permissionId: permission.id },
-        update: {},
+    if (links.length > 0) {
+      await prisma.rolePermission.createMany({
+        data: links,
+        skipDuplicates: true,
       });
     }
   }

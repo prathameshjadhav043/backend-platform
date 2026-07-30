@@ -36,6 +36,8 @@ services:
       # Set these in the Render dashboard (do not commit secrets):
       - key: DATABASE_URL
         sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
       - key: REDIS_URL
         sync: false
       - key: JWT_ACCESS_SECRET
