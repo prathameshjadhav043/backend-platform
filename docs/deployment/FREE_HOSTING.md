@@ -57,7 +57,8 @@ postgresql://user:pass@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
 
 | Key | Value |
 |-----|--------|
-| `DATABASE_URL` | Neon connection string |
+| `DATABASE_URL` | Neon **pooled** connection string (`…-pooler…`) |
+| `DIRECT_DATABASE_URL` | Neon **direct** connection string (no `-pooler`) |
 | `REDIS_URL` | Upstash `rediss://...` URL |
 | `APP_URL` | Your Render URL, e.g. `https://backend-platform.onrender.com` |
 | `CORS_ORIGINS` | Your app origins, or `*` for testing |

@@ -62,8 +62,7 @@ export class FcmChannel {
         });
       }
 
-      // firebase-admin messaging() is loosely typed across versions
-      this.messaging = admin.messaging() as typeof this.messaging;
+      this.messaging = admin.messaging() as NonNullable<FcmChannel['messaging']>;
       this.logger.log('Firebase Admin messaging initialized');
       return true;
     } catch (error) {
