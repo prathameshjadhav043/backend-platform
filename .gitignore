@@ -30,8 +30,9 @@ lerna-debug.log*
 coverage/
 .nyc_output/
 
-# Uploads & local data
-uploads/
+# Uploads & local data (runtime storage only — not src/modules/uploads)
+/storage/uploads/
+/tmp/uploads/
 tmp/
 temp/
 *.sqlite
