@@ -36,16 +36,22 @@ RUN apk add --no-cache libc6-compat openssl dumb-init \
   && adduser -S appuser -G appgroup
 
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# prisma CLI needed at runtime for migrate deploy on boot
+RUN npm ci --omit=dev \
+  && npm install prisma@6.19.3 --no-save \
+  && npm cache clean --force
 
 COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY --from=build /app/dist ./dist
+COPY scripts/start-prod.sh ./scripts/start-prod.sh
+RUN chmod +x ./scripts/start-prod.sh \
+  && chown -R appuser:appgroup /app
 
 USER appuser
 
 EXPOSE 3000
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "dist/main"]
+CMD ["./scripts/start-prod.sh"]

@@ -31,9 +31,8 @@ import { EmailProcessor } from './processors/email.processor';
           return {
             connection: {
               url: redis.url,
-              db: redis.db,
-              password: redis.password,
               maxRetriesPerRequest: null,
+              enableReadyCheck: false,
             },
           };
         }

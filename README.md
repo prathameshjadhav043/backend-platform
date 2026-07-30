@@ -159,7 +159,8 @@ npm run test:e2e
 
 ## Production
 
-See [docs/deployment/PRODUCTION.md](docs/deployment/PRODUCTION.md).
+- Full guide: [docs/deployment/PRODUCTION.md](docs/deployment/PRODUCTION.md)
+- **Free hosting** (Render + Neon + Upstash): [docs/deployment/FREE_HOSTING.md](docs/deployment/FREE_HOSTING.md)
 
 Key practices:
 

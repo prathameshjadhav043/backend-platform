@@ -1,0 +1,52 @@
+# =============================================================================
+# Free hosting blueprint — Render + Neon (Postgres) + Upstash (Redis)
+# =============================================================================
+# Deploy: Connect this repo in Render → New → Blueprint → select this file
+# Docs: docs/deployment/FREE_HOSTING.md
+# =============================================================================
+
+services:
+  - type: web
+    name: backend-platform
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /api/v1/health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: APP_NAME
+        value: BackendPlatform
+      - key: API_PREFIX
+        value: api/v1
+      - key: SWAGGER_ENABLED
+        value: "true"
+      - key: SWAGGER_PATH
+        value: docs
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: THROTTLE_TTL
+        value: "60"
+      - key: THROTTLE_LIMIT
+        value: "100"
+      # Set these in the Render dashboard (do not commit secrets):
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SEED_SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SEED_SUPER_ADMIN_PASSWORD
+        sync: false

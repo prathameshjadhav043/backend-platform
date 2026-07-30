@@ -21,10 +21,9 @@ export class RedisService implements OnModuleDestroy {
 
     this.client = redis.url
       ? new Redis(redis.url, {
-          db: redis.db,
-          password: redis.password,
+          // Upstash / managed Redis: URL already includes auth + TLS (rediss://)
           maxRetriesPerRequest: null,
-          enableReadyCheck: true,
+          enableReadyCheck: false,
           lazyConnect: false,
         })
       : new Redis({
