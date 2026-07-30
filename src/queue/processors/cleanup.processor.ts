@@ -32,20 +32,14 @@ export class CleanupProcessor extends WorkerHost {
     if (type === 'tokens' || type === 'all') {
       const tokensResult = await this.prisma.token.deleteMany({
         where: {
-          OR: [
-            { expiresAt: { lt: now } },
-            { usedAt: { not: null } },
-          ],
+          OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }],
         },
       });
       expiredTokens = tokensResult.count;
 
       const refreshResult = await this.prisma.refreshToken.deleteMany({
         where: {
-          OR: [
-            { expiresAt: { lt: now } },
-            { revokedAt: { not: null } },
-          ],
+          OR: [{ expiresAt: { lt: now } }, { revokedAt: { not: null } }],
         },
       });
       expiredTokens += refreshResult.count;

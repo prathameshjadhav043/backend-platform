@@ -13,14 +13,15 @@ function isApiResponse(value: unknown): value is ApiResponse {
     typeof value === 'object' &&
     value !== null &&
     'success' in value &&
-    typeof (value as { success: unknown }).success === 'boolean'
+    typeof value.success === 'boolean'
   );
 }
 
 @Injectable()
-export class TransformInterceptor<T>
-  implements NestInterceptor<T, ApiResponse<T>>
-{
+export class TransformInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponse<T>
+> {
   intercept(
     _context: ExecutionContext,
     next: CallHandler<T>,

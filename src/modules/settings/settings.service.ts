@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { AuditAction, type Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma/prisma.service';
 

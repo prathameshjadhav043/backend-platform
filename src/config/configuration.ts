@@ -173,7 +173,10 @@ export default (): AppConfig => {
       accessKeyId: process.env.STORAGE_ACCESS_KEY_ID || undefined,
       secretAccessKey: process.env.STORAGE_SECRET_ACCESS_KEY || undefined,
       publicUrl: process.env.STORAGE_PUBLIC_URL || undefined,
-      signedUrlExpires: parseNumber(process.env.STORAGE_SIGNED_URL_EXPIRES, 3600),
+      signedUrlExpires: parseNumber(
+        process.env.STORAGE_SIGNED_URL_EXPIRES,
+        3600,
+      ),
       maxSizeMb: parseNumber(process.env.UPLOAD_MAX_SIZE_MB, 50),
     },
     firebase: {
@@ -217,7 +220,10 @@ export default (): AppConfig => {
       environment: process.env.SENTRY_ENVIRONMENT ?? nodeEnv,
     },
     swagger: {
-      enabled: parseBoolean(process.env.SWAGGER_ENABLED, nodeEnv !== 'production'),
+      enabled: parseBoolean(
+        process.env.SWAGGER_ENABLED,
+        nodeEnv !== 'production',
+      ),
       path: process.env.SWAGGER_PATH ?? 'docs',
     },
     otp: {

@@ -160,7 +160,7 @@ export class NotificationsService {
   }
 
   async deliver(notificationId: string): Promise<void> {
-    const notification = (await this.prisma.notification.findUnique({
+    const notification = await this.prisma.notification.findUnique({
       where: { id: notificationId },
       include: {
         user: {
@@ -169,7 +169,7 @@ export class NotificationsService {
           },
         },
       },
-    })) as NotificationWithUser | null;
+    });
 
     if (!notification) {
       this.logger.warn(`Notification ${notificationId} not found`);
@@ -321,8 +321,7 @@ export class NotificationsService {
     const result: Record<string, string> = {};
     for (const [key, value] of Object.entries(data)) {
       if (value === null || value === undefined) continue;
-      result[key] =
-        typeof value === 'string' ? value : JSON.stringify(value);
+      result[key] = typeof value === 'string' ? value : JSON.stringify(value);
     }
     return result;
   }

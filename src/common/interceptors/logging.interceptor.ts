@@ -24,9 +24,7 @@ export class LoggingInterceptor implements NestInterceptor {
           const response = http.getResponse<{ statusCode?: number }>();
           const statusCode = response.statusCode ?? 200;
           const durationMs = Date.now() - startedAt;
-          this.logger.log(
-            `${method} ${url} ${statusCode} +${durationMs}ms`,
-          );
+          this.logger.log(`${method} ${url} ${statusCode} +${durationMs}ms`);
         },
         error: (error: unknown) => {
           const durationMs = Date.now() - startedAt;
@@ -34,12 +32,10 @@ export class LoggingInterceptor implements NestInterceptor {
             typeof error === 'object' &&
             error !== null &&
             'status' in error &&
-            typeof (error as { status: unknown }).status === 'number'
+            typeof error.status === 'number'
               ? (error as { status: number }).status
               : 500;
-          this.logger.warn(
-            `${method} ${url} ${status} +${durationMs}ms`,
-          );
+          this.logger.warn(`${method} ${url} ${status} +${durationMs}ms`);
         },
       }),
     );

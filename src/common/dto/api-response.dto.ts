@@ -38,7 +38,7 @@ export function createApiResponse<T = unknown>(
   return {
     success: options.success ?? !hasErrors,
     message: options.message ?? (hasErrors ? 'Error' : 'Success'),
-    data: (options.data ?? null) as T | null,
+    data: options.data ?? null,
     errors,
     timestamp: new Date().toISOString(),
   };

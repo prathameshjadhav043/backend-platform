@@ -48,9 +48,7 @@ import { EmailProcessor } from './processors/email.processor';
         };
       },
     }),
-    BullModule.registerQueue(
-      ...ALL_QUEUES.map((name) => ({ name })),
-    ),
+    BullModule.registerQueue(...ALL_QUEUES.map((name) => ({ name }))),
   ],
   providers: [EmailProcessor, CleanupProcessor],
   exports: [BullModule],

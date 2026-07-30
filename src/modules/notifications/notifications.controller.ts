@@ -7,11 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
 import {
   CurrentUser,
@@ -46,10 +42,7 @@ export class NotificationsController {
 
   @Patch(':id/read')
   @ApiOperation({ summary: 'Mark a notification as read' })
-  async markRead(
-    @Param('id') id: string,
-    @CurrentUser() user: AuthUser,
-  ) {
+  async markRead(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.notificationsService.markRead(id, user.id);
   }
 }

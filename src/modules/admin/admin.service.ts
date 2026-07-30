@@ -3,11 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  AuditAction,
-  UserStatus,
-  type Prisma,
-} from '@prisma/client';
+import { AuditAction, UserStatus, type Prisma } from '@prisma/client';
 import type { PaginationQueryDto } from '../../common/dto/pagination.dto';
 import {
   buildPaginatedResult,
