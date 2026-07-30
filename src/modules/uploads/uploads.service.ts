@@ -150,7 +150,9 @@ export class UploadsService {
     userId?: string,
   ) {
     if (!Number.isInteger(chunkIndex) || chunkIndex < 0) {
-      throw new BadRequestException('chunkIndex must be a non-negative integer');
+      throw new BadRequestException(
+        'chunkIndex must be a non-negative integer',
+      );
     }
 
     const upload = await this.findOwnedUpload(uploadId, userId);
@@ -374,7 +376,10 @@ export class UploadsService {
     }
   }
 
-  private buildObjectKey(userId: string | undefined, originalName: string): string {
+  private buildObjectKey(
+    userId: string | undefined,
+    originalName: string,
+  ): string {
     const ext = extname(originalName) || '';
     const prefix = userId ? `users/${userId}` : 'anonymous';
     return `${prefix}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}${ext}`;

@@ -2,7 +2,10 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdatePreferencesDto {
-  @ApiPropertyOptional({ example: 'system', description: 'system | light | dark' })
+  @ApiPropertyOptional({
+    example: 'system',
+    description: 'system | light | dark',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(32)

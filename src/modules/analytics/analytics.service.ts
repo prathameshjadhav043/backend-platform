@@ -128,7 +128,8 @@ export class AnalyticsService {
   }
 
   private daysAgo(days: number): Date {
-    const safeDays = Number.isFinite(days) && days > 0 ? Math.min(days, 365) : 30;
+    const safeDays =
+      Number.isFinite(days) && days > 0 ? Math.min(days, 365) : 30;
     const date = new Date();
     date.setUTCDate(date.getUTCDate() - safeDays);
     return date;

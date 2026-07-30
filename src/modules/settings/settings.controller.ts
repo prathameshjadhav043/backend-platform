@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Put } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -97,10 +90,7 @@ export class SettingsController {
   @ApiBearerAuth()
   @Roles(ROLES.SUPER_ADMIN, ROLES.ADMIN)
   @ApiOperation({ summary: 'Delete a setting (admin)' })
-  async remove(
-    @Param('key') key: string,
-    @CurrentUser() user: AuthUser,
-  ) {
+  async remove(@Param('key') key: string, @CurrentUser() user: AuthUser) {
     return this.settingsService.remove(key, user?.id);
   }
 }

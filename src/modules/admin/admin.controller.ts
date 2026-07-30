@@ -7,11 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ROLES } from '../../common/constants/roles.constant';
 import {
   CurrentUser,
@@ -70,10 +66,7 @@ export class AdminController {
   @Post('users/:id/restore')
   @Roles(ROLES.SUPER_ADMIN, ROLES.ADMIN)
   @ApiOperation({ summary: 'Restore a banned/suspended user' })
-  async restoreUser(
-    @Param('id') id: string,
-    @CurrentUser() actor: AuthUser,
-  ) {
+  async restoreUser(@Param('id') id: string, @CurrentUser() actor: AuthUser) {
     return this.adminService.restoreUser(id, actor?.id);
   }
 

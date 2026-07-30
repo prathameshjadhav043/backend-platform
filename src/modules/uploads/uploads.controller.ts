@@ -129,19 +129,13 @@ export class UploadsController {
 
   @Get(':id/signed-url')
   @ApiOperation({ summary: 'Get a signed download URL for an upload' })
-  async getSignedUrl(
-    @Param('id') id: string,
-    @CurrentUser() user: AuthUser,
-  ) {
+  async getSignedUrl(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.uploadsService.getSignedUrl(id, user?.id);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete an upload' })
-  async deleteUpload(
-    @Param('id') id: string,
-    @CurrentUser() user: AuthUser,
-  ) {
+  async deleteUpload(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.uploadsService.deleteUpload(id, user?.id);
   }
 }

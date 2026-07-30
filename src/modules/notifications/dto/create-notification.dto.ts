@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  NotificationChannel,
-  NotificationScheduleType,
-} from '@prisma/client';
+import { NotificationChannel, NotificationScheduleType } from '@prisma/client';
 import {
   IsDateString,
   IsEnum,

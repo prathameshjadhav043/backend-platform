@@ -1,8 +1,4 @@
-import {
-  generateOtp,
-  generateSecureToken,
-  hashToken,
-} from './crypto.util';
+import { generateOtp, generateSecureToken, hashToken } from './crypto.util';
 
 describe('crypto.util', () => {
   it('hashes tokens deterministically with sha256', () => {
